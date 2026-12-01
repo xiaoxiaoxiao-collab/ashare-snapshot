@@ -281,37 +281,6 @@
   .defense .d-row .px{color:#9ca3af;font-variant-numeric:tabular-nums}
   .defense .d-note{font-size:11px;color:var(--sub);margin-top:5px;line-height:1.5}
 
-  /* 交易日志 */
-  .journal{margin:6px 0;padding:9px 12px;border-radius:8px;background:#161d28;border:1px solid #283342}
-  .journal .j-h{font-weight:700;color:var(--txt);margin-bottom:4px;font-size:13px;display:flex;justify-content:space-between;align-items:center;gap:8px}
-  .journal .j-sync{font-size:10.5px;font-weight:600;color:var(--side);border:1px solid var(--line);border-radius:7px;padding:1px 7px;white-space:nowrap}
-  .journal .j-tip{font-size:10.5px;color:var(--sub);line-height:1.5;margin-bottom:7px}
-  .journal .j-form{display:grid;grid-template-columns:1fr 1fr;gap:6px 8px}
-  .journal .j-grp{display:flex;flex-direction:column;gap:2px}
-  .journal .j-grp label{font-size:10.5px;color:var(--sub)}
-  .journal .j-form input,.journal .j-form select{background:#0f1620;border:1px solid #2a3646;color:var(--txt);border-radius:5px;padding:5px 7px;font-size:12px;width:100%}
-  .journal .j-form .full{grid-column:1/3}
-  .journal .j-actions{grid-column:1/3;display:flex;gap:6px;flex-wrap:wrap}
-  .journal .j-actions button,.journal .j-actions select{font-size:12px;border-radius:6px;cursor:pointer;border:1px solid #2a3646;background:#0f1620;color:var(--txt);padding:6px 10px}
-  .journal .j-actions #jAdd{background:var(--blue);color:#fff;border:0;font-weight:700;flex:1 1 auto}
-  .journal .j-actions #jExport{background:#1d2a1d;color:#86efac;border-color:#2f4a2f}
-  .journal .j-list{margin-top:8px;display:flex;flex-direction:column;gap:5px}
-  .journal .j-row{border:1px solid #243040;border-radius:6px;padding:6px 7px;font-size:11.5px;background:#11192a}
-  .journal .j-row .j-top{display:flex;justify-content:space-between;gap:6px;align-items:center}
-  .journal .j-row .j-stk{font-weight:700;color:var(--txt)}
-  .journal .j-row .j-date{color:var(--sub);font-size:10.5px}
-  .journal .j-row .j-dir{font-size:11px;padding:0 6px;border-radius:4px}
-  .journal .j-row .j-dir.买{background:rgba(248,113,113,.2);color:#fca5a5}
-  .journal .j-row .j-dir.卖{background:rgba(74,222,128,.18);color:#86efac}
-  .journal .j-row .j-dir.持{background:rgba(250,204,21,.18);color:#fde047}
-  .journal .j-row .j-dir.观望{background:#334155;color:#cbd5e1}
-  .journal .j-row .j-meta{color:var(--sub);font-size:11px;margin-top:2px;line-height:1.5}
-  .journal .j-row .j-tag{color:#9fb4c9;font-size:10.5px;margin-top:2px;background:#16202c;border-radius:5px;padding:2px 5px;display:inline-block}
-  .journal .j-row .j-extra{color:#cbd5e1;font-size:11px;margin-top:2px}
-  .journal .j-row .j-why{color:var(--sub);font-size:11px;margin-top:2px;font-style:italic}
-  .journal .j-del{background:none;border:0;color:#f87171;font-size:11px;cursor:pointer}
-  .journal .j-empty{color:var(--sub);font-size:11.5px;line-height:1.6}
-
   /* 纪律常驻横幅 */
   .disc-banner{margin:6px 0 0;padding:9px 12px;border-radius:8px;font-weight:700;font-size:13px;line-height:1.5;box-shadow:0 2px 8px rgba(0,0,0,.3)}
   .datamode{margin:6px 0 0;padding:6px 12px;border-radius:8px;font-size:11.5px;font-weight:600;line-height:1.6}
@@ -473,7 +442,7 @@
   <script src="stocks.js"></script>
   <div class="topfix">
     <div class="top">
-      <h1>📊 五维共振 <span class="appver" title="前端版本号：与线上一致才是最新版">v7·1121</span> <span class="livebadge" id="liveBadge" style="display:none"></span></h1>
+      <h1>📊 五维共振 <span class="appver" title="前端版本号：与线上一致才是最新版">v8·1122</span> <span class="livebadge" id="liveBadge" style="display:none"></span></h1>
       <div style="text-align:right">
         <div class="upd" id="upd">加载中…</div>
         <div style="margin-top:4px">
@@ -581,12 +550,10 @@
   </div>
 
   <details class="grp-fold" id="grpReview">
-    <summary>📂 复盘记录（关注记忆 · 交易日志 · 低频 · 点击展开）</summary>
+    <summary>📂 复盘记录（关注记忆 · 低频 · 点击展开）</summary>
   <div class="sec-t">📖 我的关注记忆（本机浏览器 · 跨刷新/重开保留）</div>
   <div class="mem" id="mem">加载中…</div>
 
-  <div class="sec-t">📝 我的交易日志（本机 · 决策→执行→结果，对抗情绪化）</div>
-  <div class="journal" id="journal">加载中…</div>
   </details>
 
   <div class="sec-t">五维仪表盘（红=涨 / 绿=跌 / 黄=震）</div>
@@ -2087,7 +2054,7 @@ function renderRoles(d, trendObj){
 const _KV = {};
 let _kvReady = false;       // 首屏拉取是否完成
 let _kvCloud = false;       // 服务端是否可用（true=已上云, false=仅本机）
-const _KV_KEYS = ['ashare_mem_v1','ashare_gate_v1','ashare_journal_v1','ashare_box_period','ASH_WATCH'];
+const _KV_KEYS = ['ashare_mem_v1','ashare_gate_v1','ASH_WATCH'];
 async function kvInit(){
   try{
     const r = await fetch('/api/kv/all', {cache:'no-store'});
@@ -2193,7 +2160,7 @@ async function memRender(){
   if(cb) cb.onclick=function(){ if(confirm('确认清除本地关注记忆（不可恢复）？')){ memSave([]); memRender(); } };
 }
 
-/* ============ 机械化执行模块：交易前纪律闸门 + 防御模式 + 交易日志 ============ */
+/* ============ 机械化执行模块：交易前纪律闸门 + 防御模式 ============ */
 const GATE_KEY='ashare_gate_v1';
 function gateLoad(){ try{ return kvGet(GATE_KEY)||{}; }catch(e){ return {}; } }
 function gateSave(o){ try{ kvSet(GATE_KEY, o); }catch(e){} }
@@ -2301,127 +2268,6 @@ function renderDefense(d){
       }).catch(()=>{});
     }
   }
-}
-
-// —— 交易日志：记录 决策→执行→结果，对抗情绪化 ——
-const JOURNAL_KEY='ashare_journal_v1';
-function journalLoad(){ try{ return kvGet(JOURNAL_KEY)||[]; }catch(e){ return []; } }
-function journalSave(arr){ try{ kvSet(JOURNAL_KEY, (arr||[]).slice(-500)); }catch(e){} }
-function renderJournal(){
-  const el=document.getElementById('journal'); if(!el) return;
-  if(!el._built){
-    el._built=true;
-    el.innerHTML=`<div class="j-h">📝 我的交易日志（决策→执行→结果） <span id="jSync" class="j-sync">…</span></div>
-      <div class="j-tip">按 §11.1 字段记录，每笔必填「水温+情绪+纪律触发」。数据存于服务端，换浏览器不丢；每周/月复盘用「导出CSV」。</div>
-      <form class="j-form" id="jForm" autocomplete="off">
-        <div class="j-grp">
-          <label>方向</label><select id="jDir"><option>买</option><option>卖</option><option>持</option><option>观望</option></select>
-          <label>代码/名称</label><input id="jStock" placeholder="如 688137 / 近岸蛋白">
-        </div>
-        <div class="j-grp">
-          <label>水温</label><select id="jWater"><option>未记录</option><option>单边上涨</option><option>震荡</option><option>单边下跌</option></select>
-          <label>主线/板块</label><input id="jSector" placeholder="如 半导体 / AI">
-        </div>
-        <div class="j-grp">
-          <label>买点类型</label><select id="jBuyType"><option>—</option><option>回踩MA10(§10.12)</option><option>箱体下轨</option><option>其他</option></select>
-          <label>仓位%</label><input id="jPos" type="number" placeholder="单票占比">
-        </div>
-        <div class="j-grp">
-          <label>价格(买/卖)</label><input id="jPrice" type="number" step="0.01" placeholder="成交价">
-          <label>止损价/位</label><input id="jStop" placeholder="止损价或%-位">
-        </div>
-        <div class="j-grp">
-          <label>持有天数</label><input id="jDays" type="number" placeholder="自然日">
-          <label>盈亏(额或%)</label><input id="jPnl" placeholder="如 +5% / -1200">
-        </div>
-        <div class="j-grp">
-          <label>当时情绪</label><select id="jMood"><option>未记录</option><option>冷静</option><option>焦虑</option><option>报复性</option><option>怕踏空</option></select>
-          <label>纪律触发</label><select id="jDisc"><option>无</option><option>熔断</option><option>冷却</option><option>其他</option></select>
-        </div>
-        <input id="jDev" placeholder="执行偏差(如 破例加仓 / 没止损)" class="full">
-        <input id="jRes" placeholder="结果(如 持有中 / 止盈离场 / 止损离场)" class="full">
-        <input id="jWhy" placeholder="理由/逻辑(买点 + 板块逻辑)" class="full">
-        <div class="j-actions">
-          <button type="submit" id="jAdd">＋ 记录这笔操作</button>
-          <select id="jExpRange" title="导出范围"><option value="all">导出全部</option><option value="week">仅本周</option><option value="month">仅本月</option></select>
-          <button type="button" id="jExport">⬇ 导出CSV</button>
-        </div>
-      </form>
-      <div class="j-list" id="jList"></div>`;
-    const form=document.getElementById('jForm');
-    form.onsubmit=function(e){
-      e.preventDefault();
-      const stock=document.getElementById('jStock').value.trim();
-      if(!stock){ alert('请填写股票代码/名称'); return; }
-      const hh=('0'+new Date().getHours()).slice(-2), mm=('0'+new Date().getMinutes()).slice(-2);
-      const entry={
-        date: todayYMD()+' '+hh+':'+mm,
-        dir:document.getElementById('jDir').value, stock:stock,
-        water:document.getElementById('jWater').value, sector:document.getElementById('jSector').value.trim(),
-        buytype:document.getElementById('jBuyType').value, pos:document.getElementById('jPos').value||'',
-        price:document.getElementById('jPrice').value||'', stop:document.getElementById('jStop').value||'',
-        days:document.getElementById('jDays').value||'', pnl:document.getElementById('jPnl').value||'',
-        mood:document.getElementById('jMood').value, disc:document.getElementById('jDisc').value,
-        dev:document.getElementById('jDev').value.trim(), res:document.getElementById('jRes').value.trim(),
-        why:document.getElementById('jWhy').value.trim()
-      };
-      const arr=journalLoad(); arr.push(entry); journalSave(arr);
-      form.reset();
-      journalListRender();
-    };
-    document.getElementById('jExport').onclick=function(){
-      const range=document.getElementById('jExpRange').value;
-      journalExportCSV(range);
-    };
-    journalListRender();
-    _kvRefreshSyncBadge();
-  }
-}
-function journalExportCSV(range){
-  const arr=journalLoad();
-  if(!arr.length){ alert('暂无记录可导出'); return; }
-  const cols=[['日期','date'],['方向','dir'],['代码名称','stock'],['水温','water'],['主线板块','sector'],
-    ['买点类型','buytype'],['仓位%','pos'],['价格','price'],['止损','stop'],['持有天数','days'],
-    ['盈亏','pnl'],['情绪','mood'],['纪律触发','disc'],['执行偏差','dev'],['结果','res'],['理由','why']];
-  const today=new Date();
-  const ym=today.getFullYear()+'-'+('0'+(today.getMonth()+1)).slice(-2);
-  const wkStart=new Date(today); wkStart.setDate(today.getDate()-6);
-  const wkStr=wkStart.getFullYear()+'-'+('0'+(wkStart.getMonth()+1)).slice(-2)+'-'+('0'+wkStart.getDate()).slice(-2);
-  function inRange(d){ const d8=String(d||'').slice(0,10); if(range==='all') return true; if(range==='month') return d8.slice(0,7)===ym; if(range==='week') return d8>=wkStr; return true; }
-  const esc=v=>{ v=v==null?'':String(v); return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v; };
-  const rows=arr.filter(x=>inRange(x.date)).sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')));
-  if(!rows.length){ alert('该范围内暂无记录'); return; }
-  let csv='\ufeff'+cols.map(c=>esc(c[0])).join(',')+'\n';
-  rows.forEach(x=>{ csv+=cols.map(c=>esc(x[c[1]])).join(',')+'\n'; });
-  const blob=new Blob([csv],{type:'text/csv;charset=utf-8'});
-  const url=URL.createObjectURL(blob);
-  const a=document.createElement('a'); a.href=url;
-  a.download='交易日志_'+today.getFullYear()+('-'+('0'+(today.getMonth()+1)).slice(-2))+('-'+('0'+today.getDate()).slice(-2))+'.csv';
-  document.body.appendChild(a); a.click(); document.body.removeChild(a);
-  setTimeout(()=>URL.revokeObjectURL(url), 1000);
-}
-function journalListRender(){
-  const list=document.getElementById('jList'); if(!list) return;
-  const arr=journalLoad();
-  if(!arr.length){ list.innerHTML='<div class="j-empty">暂无记录。把每笔操作的「决策→执行→结果」记下来，事后复盘，对抗情绪化、固化纪律。</div>'; return; }
-  arr.sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')));
-  list.innerHTML=arr.map((x,i)=>{
-    const meta=[x.pos?('仓'+x.pos+'%'):'', x.price?('价¥'+x.price):'', x.stop?('止损'+x.stop):'', x.days?('持'+x.days+'天'):'', x.pnl?('盈亏'+x.pnl):''].filter(Boolean).join(' · ');
-    const tag=[x.water&&x.water!=='未记录'?('水温:'+x.water):'', x.mood&&x.mood!=='未记录'?('情绪:'+x.mood):'', x.disc&&x.disc!=='无'?('纪律:'+x.disc):'', x.buytype&&x.buytype!=='—'?x.buytype:''].filter(Boolean).join(' · ');
-    const extra=[x.dev?('偏差:'+x.dev):'', x.res?('结果:'+x.res):''].filter(Boolean).join(' ｜ ');
-    const why=x.why?('逻辑：'+x.why):'';
-    return `<div class="j-row">
-      <div class="j-top"><span class="j-stk">${x.stock}</span><span class="j-dir ${x.dir}">${x.dir}</span><span class="j-date">${x.date}</span></div>
-      <div class="j-meta">${[x.sector?('板块:'+x.sector):''].concat(meta).filter(Boolean).join(' ｜ ')}</div>
-      <div class="j-tag">${tag}</div>
-      ${extra?'<div class="j-extra">'+extra+'</div>':''}
-      ${why?'<div class="j-why">'+why+'</div>':''}
-      <div style="text-align:right"><button class="j-del" data-i="${i}">删除</button></div>
-    </div>`;
-  }).join('');
-  list.querySelectorAll('.j-del').forEach(b=>{
-    b.onclick=function(){ const idx=+b.dataset.i; arr.splice(idx,1); journalSave(arr); journalListRender(); };
-  });
 }
 
 // 情绪温度计卡渲染（仪表盘式）
@@ -3111,7 +2957,6 @@ function render(d){
   memRender();   // 个人记忆：异步拉实时价回看“从关注至今涨跌”
   renderDiscipline(d);   // 机械化执行：交易前纪律闸门（GO/NO-GO）
   renderDefense(d);      // 防御模式提示
-  renderJournal();       // 交易日志（本机）
 }
 
 let loading=false, loadSeq=0;
@@ -3420,7 +3265,7 @@ function buildViews(){
   var riskEl=document.getElementById('risk'); if(riskEl){ var rp=riskEl.previousElementSibling; if(rp&&rp.classList&&rp.classList.contains('sec-t')) vD.appendChild(rp); vD.appendChild(riskEl); }
   var ofEl=document.getElementById('offense'); if(ofEl){ var op=ofEl.previousElementSibling; if(op&&op.classList&&op.classList.contains('sec-t')) vD.appendChild(op); vD.appendChild(ofEl); }
   mvTo('defense', vD);
-  /* 纪律：④ 复盘（关注记忆 / 交易日志 · 低频 · 默认折叠） */
+  /* 纪律：④ 复盘（关注记忆 · 低频 · 默认折叠） */
   var gr=document.getElementById('grpReview'); if(gr) vD.appendChild(gr);
   var anchor=document.getElementById('dataAlarm');
   if(anchor && anchor.parentNode){

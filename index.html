@@ -89,6 +89,17 @@
   .m20-hv{font-size:9px;color:var(--sub);margin-top:2px;white-space:nowrap}
   .m20-hdelta{font-size:11px;color:var(--sub);margin-top:7px}
   .m20-hsub{opacity:.8}
+  /* 破MA20：双折线图（带日期横轴）+ 紧凑数据表 */
+  .m20-lg{float:right;font-size:10px;font-weight:400;color:var(--sub)}
+  .m20-lg i{display:inline-block;width:8px;height:8px;border-radius:2px;margin:0 3px 0 7px;vertical-align:middle}
+  .m20-lg .l1{background:var(--up)} .m20-lg .l2{background:var(--blue)}
+  .m20-tbl{width:100%;border-collapse:collapse;margin-top:8px;font-size:11px}
+  .m20-tbl th,.m20-tbl td{border-bottom:1px solid #233040;padding:3px 2px;text-align:center;font-variant-numeric:tabular-nums}
+  .m20-tbl th{color:var(--sub);font-weight:600;font-size:10px}
+  .m20-tbl td.m20-danger{color:var(--up)} .m20-tbl td.m20-mid{color:var(--side)} .m20-tbl td.m20-ok{color:var(--down)}
+  .m20-tbl td.m20-bad{color:var(--up)} .m20-tbl td.m20-good{color:var(--down)}
+  .m20-tbl tr.m20-today td{background:rgba(59,130,246,.10);font-weight:700}
+  .m20-svg{width:100%;height:auto;display:block;margin:2px 0 1px}
   .m20-div{display:flex;flex-direction:column;gap:3px;margin-top:9px;padding:8px 9px;border-radius:7px;font-size:12px;line-height:1.55}
   .m20-div b{font-size:12.5px}
   .m20-div-c{background:rgba(21,196,106,.12);border:1px solid rgba(21,196,106,.45);color:#86efac}
@@ -442,7 +453,7 @@
   <script src="stocks.js"></script>
   <div class="topfix">
     <div class="top">
-      <h1>📊 五维共振 <span class="appver" title="前端版本号：与线上一致才是最新版">v8·1122</span> <span class="livebadge" id="liveBadge" style="display:none"></span></h1>
+      <h1>📊 五维共振 <span class="appver" title="前端版本号：与线上一致才是最新版">v10·1124</span> <span class="livebadge" id="liveBadge" style="display:none"></span></h1>
       <div style="text-align:right">
         <div class="upd" id="upd">加载中…</div>
         <div style="margin-top:4px">
@@ -541,9 +552,9 @@
   <div class="sec-t">📉 破MA20占比（双口径 · ①全市场容错率 ②趋势股破位率）</div>
   <div class="ma20" id="ma20">
     <div class="ma20-bar">
-      <button id="ma20Scan" class="btn">🔍 扫描全市场</button>
+      <button id="ma20Scan" class="btn">🔄 盘中临时校准</button>
       <button id="ma20Stop" class="btn" style="display:none">⏹ 停止</button>
-      <span id="ma20Status" class="ma20-status">默认展示上次扫描结果；点「扫描全市场」获取最新（逐只拉日K，统计①全市场收盘&lt;MA20占比（大盘水温）与②多头排列趋势股破MA20占比，全市场约5000+只，可中途停止）。每个交易日收盘后（15:05起）打开页面会自动扫描一次并更新结果。</span>
+      <span id="ma20Status" class="ma20-status">📡 云端每日收盘后自动扫描一次（全市场逐只日K，统计①全市场破MA20占比与②多头排列趋势股破位率），打开即看最新结果，无需手动扫描。下方折线图+表格为每日历史走势（横轴=日期）。手动扫描仅作盘中临时校准。</span>
     </div>
     <div class="ma20-track" id="ma20Track" style="display:none"><div class="ma20-fill" id="ma20Fill"></div></div>
     <div class="ma20-result" id="ma20Result">—</div>
@@ -2144,9 +2155,10 @@ async function memRender(){
     const t=rt&&rt[x.sym];
     const cur=t&&t.cur?t.cur:null;
     let chg=null;
-    if(cur!=null && x.price>0) chg=(cur/x.price-1)*100;
+    if(cur!=null && x.price>0) chg=(cur/x.price-1)*100;              // 有关注价→累计涨跌
+    else if(t && t.chg!=null) chg=t.chg;                              // 无关注价→当日涨幅
     const col=chg==null?'':(chg>=0?'up':'down');
-    const chgTxt=chg==null?(x.price==null?'观察项':'价不可用'):((chg>=0?'+':'')+chg.toFixed(2)+'%');
+    const chgTxt=chg==null?'—':((chg>=0?'+':'')+chg.toFixed(2)+'%');
     const days=daysBetween(x.date||ymd, ymd);
     const rc=roleCls[x.role]||'core';
     return `<div class="m-row">
@@ -2155,7 +2167,7 @@ async function memRender(){
     </div>`;
   }).join('');
   el.innerHTML=`<div class="m-head"><span class="m-title">📖 我的关注记忆（${arr.length}）</span><button class="m-clear" id="memClear">清除</button></div>${rows}
-    <div class="m-empty" style="margin-top:7px">💡 仅记录你看到的中军/总龙头候选，不自动买卖；红涨绿跌为「从关注日至今」累计涨跌。</div>`;
+    <div class="m-empty" style="margin-top:7px">💡 仅记录你看到的中军/总龙头候选，不自动买卖；红涨绿跌：有关注价=从关注日至今累计涨跌、无关注价=当日涨幅。</div>`;
   const cb=document.getElementById('memClear');
   if(cb) cb.onclick=function(){ if(confirm('确认清除本地关注记忆（不可恢复）？')){ memSave([]); memRender(); } };
 }
@@ -3645,7 +3657,36 @@ function ma20ScannedToday(){
   try{ var a=ma20HistLoad(); var last=a&&a[a.length-1]; return !!(last && last.date===ma20HistDate()); }catch(e){}
   return false;
 }
-function ma20HistLoad(){ try{ var a=kvGet(MA20_HIST_KEY); return Array.isArray(a)?a:[]; }catch(e){ return []; } }
+var MA20_CLOUD_HIST=null;   // 云端 history.json（收盘自动扫描），异步加载后填充
+function ma20LoadCloud(){
+  try{
+    fetch('https://xiaoxiaoxiao-collab.github.io/ashare-snapshot/history.json?t='+Date.now(),{cache:'no-store'})
+      .then(function(r){ return r.ok?r.json():null; })
+      .then(function(a){
+        if(!Array.isArray(a)) return;
+        var usable=a.filter(function(x){ return x && x.date && x.ma20_ratio!=null; });
+        if(usable.length>=2){
+          MA20_CLOUD_HIST=usable.map(function(x){
+            return {date:x.date, ratio:x.ma20_ratio,
+                    trendRatio:(x.ma20_trend_ratio!=null?x.ma20_trend_ratio:null)};
+          });
+          // 云端每日收盘扫描为准：用最新一条作为「当前值」渲染，无需用户点击扫描
+          var last=MA20_CLOUD_HIST[MA20_CLOUD_HIST.length-1];
+          var s={ts:Date.now(), ratio:last.ratio, trendRatio:last.trendRatio,
+                 valid:null, total:null, trendTotal:null, trendBelow:null};
+          renderMa20Result(s,true);
+          try{
+            var st=document.getElementById('ma20Status');
+            if(st){ st.textContent='✅ 云端每日收盘后自动扫描（最新 '+last.date+'）· 下方为最新结果，无需手动扫描'; }
+          }catch(e){}
+        }
+      }).catch(function(){});
+  }catch(e){}
+}
+function ma20HistLoad(){
+  if(MA20_CLOUD_HIST && MA20_CLOUD_HIST.length) return MA20_CLOUD_HIST;
+  try{ var a=kvGet(MA20_HIST_KEY); return Array.isArray(a)?a:[]; }catch(e){ return []; }
+}
 function ma20HistRecord(r, tr){
   try{
     var a=ma20HistLoad(), key=ma20HistDate(), last=a[a.length-1];
@@ -3655,27 +3696,68 @@ function ma20HistRecord(r, tr){
     kvSet(MA20_HIST_KEY, a);
   }catch(e){}
 }
+function ma20FmtDate(ds){
+  try{ var p=String(ds||'').slice(5).split('-'); return (p[0]?(+p[0]):'')+'/'+(p[1]?(+p[1]):''); }catch(e){ return String(ds||''); }
+}
 function ma20HistHtml(r, tr){
   var a=ma20HistLoad(), rec=a.slice(-MA20_HIST_N);
-  if(rec.length<2) return '';   // 至少需今日+上次才有比较意义
-  var maxH=40;
-  function bars(isTrend){
-    return rec.map(function(it){
-      var v=isTrend?it.trendRatio:it.ratio;
-      var cls=ma20HistCls(v,isTrend), isLast=(it===rec[rec.length-1]);
-      var col=cls==='m20-danger'?'var(--up)':(cls==='m20-mid'?'var(--side)':'var(--down)');
-      var h=Math.max(2, Math.round(v/100*maxH));
-      var bStyle='height:'+h+'px;background:'+col+(isLast?';box-shadow:0 0 0 2px var(--blue)':'')+';'+(isLast?'border-radius:3px 3px 2px 2px':'');
-      return '<div class="m20-hc"><div class="m20-hbar" style="'+bStyle+'"></div><div class="m20-hv">'+(isLast?'今':v.toFixed(1))+'</div></div>';
+  if(rec.length<2) return '<div class="m20-hist"><div class="m20-hhead">📈 趋势图：累计'+rec.length+'次扫描（云端每日收盘后自动更新，满2次显示走势）</div></div>';
+  var W=300, H=104, PL=26, PR=8, PT=8, PB=16;
+  var pw=W-PL-PR, ph=H-PT-PB, n=rec.length;
+  function xAt(i){ return PL+(n<=1?pw/2:i*pw/(n-1)); }
+  function mkLine(key){
+    var vals=rec.map(function(it){ return (it[key]!=null?it[key]:0); });
+    var mx=Math.max.apply(null,vals.concat([key==='ratio'?60:30]));
+    var hi=Math.ceil(mx/10)*10; if(hi<=0) hi=10;
+    var pts=vals.map(function(v,i){ return xAt(i).toFixed(1)+','+(PT+ph-(v/hi)*ph).toFixed(1); }).join(' ');
+    var dots=vals.map(function(v,i){
+      var last=(i===n-1);
+      return '<circle cx="'+xAt(i).toFixed(1)+'" cy="'+(PT+ph-(v/hi)*ph).toFixed(1)+'" r="'+(last?3:2)+'" fill="currentColor"/>';
+    }).join('');
+    return {hi:hi, svg:'<polyline points="'+pts+'" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>'+dots};
+  }
+  var l1=mkLine('ratio'), l2=mkLine('trendRatio');
+  function gridLines(hi){
+    return [0,0.5,1].map(function(f){
+      var y=PT+ph-f*ph;
+      return '<line x1="'+PL+'" y1="'+y.toFixed(1)+'" x2="'+(W-PR)+'" y2="'+y.toFixed(1)+'" stroke="#2a3646" stroke-width="0.6"/>'
+        +'<text x="'+(PL-3)+'" y="'+(y+3).toFixed(1)+'" fill="#5d6b7c" font-size="7.5" text-anchor="end">'+(hi*f).toFixed(0)+'</text>';
     }).join('');
   }
+  // 只标首/中/尾日期，避免拥挤
+  var idxs=[0, Math.floor((n-1)/2), n-1].filter(function(v,i,arr){ return arr.indexOf(v)===i; });
+  var xlab=idxs.map(function(i){
+    return '<text x="'+xAt(i).toFixed(1)+'" y="'+(H-3)+'" fill="#7c8b9c" font-size="8" text-anchor="middle">'+ma20FmtDate(rec[i].date)+'</text>';
+  }).join('');
+  var svg='<svg class="m20-svg" viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none">'
+    +'<g style="color:var(--up)">'+gridLines(l1.hi)+'<g>'+l1.svg+'</g></g>'
+    +'<g style="color:var(--blue)">'+l2.svg+'</g>'
+    +xlab+'</svg>';
+  // 表格：日期 / ①全市场 / ②趋势股 / 较上次
+  var rows=rec.slice().reverse().map(function(it,ri){
+    var srcIdx=n-1-ri;
+    var prev=(srcIdx>0)?rec[srcIdx-1]:null;
+    function cell(v,isTrend){
+      var cls=ma20HistCls(v,isTrend);
+      var col=cls==='m20-danger'?'var(--up)':(cls==='m20-mid'?'var(--side)':'var(--down)');
+      return '<span style="color:'+col+'">'+v.toFixed(1)+'%</span>';
+    }
+    var d1=prev?(it.ratio-prev.ratio):null, d2=(prev&&it.trendRatio!=null&&prev.trendRatio!=null)?(it.trendRatio-prev.trendRatio):null;
+    function dv(d){ return d==null?'—':((d>=0?'+':'')+d.toFixed(1)); }
+    var isToday=(ri===0);
+    return '<tr'+(isToday?' class="m20-today"':'')+'>'
+      +'<td>'+ma20FmtDate(it.date)+(isToday?' 今':'')+'</td>'
+      +'<td>'+cell(it.ratio,false)+'</td>'
+      +'<td>'+(it.trendRatio!=null?cell(it.trendRatio,true):'—')+'</td>'
+      +'<td class="m20-hsub">'+dv(d1)+' / '+dv(d2)+'</td></tr>';
+  }).join('');
+  var tbl='<table class="m20-tbl"><thead><tr><th>日期</th><th>①全市场</th><th>②趋势股</th><th>①/②较上次</th></tr></thead><tbody>'+rows+'</tbody></table>';
   var prev=rec[rec.length-2];
-  function delta(d){ return (d>0?'▲':'▼')+Math.abs(d).toFixed(1)+'%'; }
-  var dt='<div class="m20-hdelta">较上次　① '+delta(r-prev.ratio)+'　② '+delta(tr-prev.trendRatio)+' <span class="m20-hsub">（占比↑=破位增多=环境变差）</span></div>';
-  return '<div class="m20-hist"><div class="m20-hhead">📈 近'+rec.length+'次扫描占比对比（右端蓝框=今日）</div>'
-    + '<div class="m20-hrow"><span class="m20-hlab">①全市场</span><div class="m20-hbars">'+bars(false)+'</div></div>'
-    + '<div class="m20-hrow"><span class="m20-hlab">②趋势股</span><div class="m20-hbars">'+bars(true)+'</div></div>'
-    + dt + '</div>';
+  function delta(d){ return (d>=0?'▲':'▼')+Math.abs(d).toFixed(1)+'%'; }
+  var dt='<div class="m20-hdelta">较上次　① '+delta(r-prev.ratio)+'　② '+(tr!=null&&prev.trendRatio!=null?delta(tr-prev.trendRatio):'—')+' <span class="m20-hsub">（占比↑=破位增多=环境变差）</span></div>';
+  return '<div class="m20-hist"><div class="m20-hhead">📈 近'+n+'次占比走势（云端每日收盘自动扫描 · 横轴=日期）'
+    +'<span class="m20-lg"><i class="l1"></i>①全市场 <i class="l2"></i>②趋势股</span></div>'
+    +svg+tbl+dt+'</div>';
 }
 function renderMa20Result(s, cached){
   var el=document.getElementById('ma20Result'); if(!el) return;
@@ -3713,6 +3795,7 @@ function renderMa20Result(s, cached){
     +'<div class="m20-div '+dvCls+'"><b>'+dvTag+'</b><span>'+dvText+'</span></div>'
     + ma20HistHtml(r, tr);
   try{ kvSet('MA20_BREAK_V1', {ts:(s.ts||Date.now()), ratio:r, valid:s.valid, total:s.total, trendRatio:tr, trendTotal:s.trendTotal, trendBelow:s.trendBelow}); }catch(e){}
+  if(!MA20_CLOUD_HIST) ma20LoadCloud();   // 首次渲染时异步拉取云端历史（每日收盘自动扫描结果）
 }
 function initMa20Scan(){
   var btn=document.getElementById('ma20Scan'); if(!btn) return;
